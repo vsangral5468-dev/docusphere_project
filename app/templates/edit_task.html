@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Edit Task</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="layout">
+    <nav class="sidebar">
+      <div class="logo">
+        <a href="/home"><img src="{{ url_for('static', filename='logo.png') }}" alt="DocuSphere Logo"></a>
+      </div>
+      <ul class="nav-main">
+        <li><a href="/home">Home</a></li>
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/upload">Upload</a></li>
+        <li><a href="/tasks">To-Do Task</a></li>
+        <li><a href="/feedback">Feedback</a></li>
+        <li><a href="/logout">Logout</a></li>
+      </ul>
+    </nav>
+    <div class="main">
+      <div class="container">
+        <h1>Edit Task</h1>
+        <form action="/edit_task/{{ task.id }}" method="post">
+          <p><strong>Action:</strong> {{ task.action }}</p>
+          <p><strong>Created By:</strong> {{ task.created_by }}</p>
+          <p><strong>Priority:</strong> {{ task.priority }}</p>
+          <p>
+            <label>Remarks / Status:<br>
+              <textarea name="remarks" rows="3" required>{{ task.remarks }}</textarea>
+            </label>
+          </p>
+          <button type="submit">Save Changes</button>
+          <a href="/home" style="margin-left:1em;">Cancel</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

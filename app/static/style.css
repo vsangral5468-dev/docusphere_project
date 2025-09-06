@@ -1,0 +1,465 @@
+/* ========================================================================== */
+/* DocuSphere – Bootstrap-inspired Neon/Glowing UI                            */
+/* Target: app/templates/* (home, dashboard, upload, tasks, feedback, auth)   */
+/* ========================================================================== */
+
+/* ----------------------------------------------------------------------------
+  0) Design Tokens (colors, spacing, radius, shadows)
+  Used across ALL pages. Change these to re-skin the app.
+---------------------------------------------------------------------------- */
+:root{
+  --bg: #0b0f1a;                 /* overall background */
+  --bg-elev: #121a2b;            /* card/sidebar background */
+  --text: #e6ecff;               /* primary text */
+  --muted: #9fb0d6;              /* secondary text */
+  --brand: #6ea8fe;              /* primary/neon line color */
+  --brand-2: #7bf1ff;            /* accent neon */
+  --success: #2ecc71;
+  --warning: #ffb84d;
+  --danger:  #f46d6d;
+
+  --radius: 16px;
+  --radius-sm: 12px;
+
+  --glow-1: 0 0 12px rgba(110,168,254,.35), 0 0 40px rgba(123,241,255,.18);
+  --glow-2: 0 0 24px rgba(123,241,255,.45), 0 0 60px rgba(110,168,254,.25);
+  --card-shadow: 0 10px 30px rgba(0,0,0,.45);
+
+  --space-1: 6px;
+  --space-2: 10px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+
+  --border: 1px solid rgba(255,255,255,.08);
+  --line: linear-gradient(90deg, rgba(110,168,254,.5), rgba(123,241,255,.4));
+}
+
+/* ----------------------------------------------------------------------------
+  1) Global reset + layout grid
+  Affects ALL pages, especially: home, dashboard, upload, tasks, feedback, auth
+---------------------------------------------------------------------------- */
+*{ box-sizing: border-box; }
+html, body{ height:100%; }
+body{
+  margin:0;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+  color: var(--text);
+  background:
+    radial-gradient(1200px 800px at 10% 10%, rgba(110,168,254,.06), transparent 60%),
+    radial-gradient(1000px 700px at 90% 20%, rgba(123,241,255,.05), transparent 55%),
+    var(--bg);
+}
+
+/* Grid container used by ALL templates that have sidebar + main content */
+.layout{
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: 100vh;
+  gap: 0;
+}
+
+/* ----------------------------------------------------------------------------
+  2) Sidebar (seen on: home, dashboard, upload, tasks, feedback)
+---------------------------------------------------------------------------- */
+.sidebar{
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  background: linear-gradient(180deg, rgba(18,26,43,.85), rgba(18,26,43,.6)), url('/static/noise.png');
+  backdrop-filter: blur(6px);
+  border-right: var(--border);
+  padding: var(--space-4) var(--space-3);
+  box-shadow: inset -1px 0 0 rgba(255,255,255,.03);
+}
+
+.sidebar .logo{
+  display:flex; align-items:center; gap:10px;
+  margin-bottom: var(--space-4);
+}
+.sidebar .logo img{
+  height: 42px; width: 42px; border-radius: 10px;
+  box-shadow: var(--glow-1);
+}
+.sidebar .logo a{ display:inline-flex; }
+
+/* Primary nav list (home, dashboard, upload, tasks, feedback, logout) */
+.sidebar .nav-main, .sidebar .nav-list{
+  list-style:none; margin:0; padding:0;
+}
+.sidebar .nav-main li, .sidebar .nav-list li{
+  margin-bottom: 6px;
+}
+.sidebar a{
+  display:flex; align-items:center; gap:10px;
+  color: var(--muted);
+  text-decoration:none;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  transition: .2s ease;
+}
+.sidebar a:hover{
+  color: var(--text);
+  border-color: rgba(110,168,254,.35);
+  background: rgba(110,168,254,.08);
+  box-shadow: var(--glow-1);
+}
+
+/* ----------------------------------------------------------------------------
+  3) Top hamburger (mobile)
+  Used by: home, dashboard, upload, tasks, feedback
+---------------------------------------------------------------------------- */
+.hamburger{
+  position: fixed;
+  left: 12px; top: 12px;
+  z-index: 30;
+  font-size: 26px;
+  line-height: 1;
+  width: 42px; height: 42px;
+  display:none; place-items:center;
+  color: var(--brand);
+  border-radius: 10px;
+  border: var(--border);
+  background: rgba(0,0,0,.25);
+  cursor: pointer;
+}
+
+/* Sidebar toggle (checkbox + label hack) */
+#nav-toggle:checked ~ .layout .sidebar{ transform: translateX(0); }
+
+/* ----------------------------------------------------------------------------
+  4) Main content container + cards
+  Used by all feature pages
+---------------------------------------------------------------------------- */
+.main{
+  padding: var(--space-5);
+  background:
+    radial-gradient(800px 500px at 70% 10%, rgba(110,168,254,.06), transparent 60%),
+    var(--bg);
+}
+
+.container{
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Reusable “card” block (dashboard panels, forms, etc.) */
+.card, .login-box, .task-box, .quote-box{
+  background: linear-gradient(180deg, rgba(13,18,31,.9), rgba(14,20,34,.8));
+  border: 1px solid rgba(255,255,255,.06);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  box-shadow: var(--card-shadow);
+  position: relative;
+}
+.card::before, .login-box::before, .task-box::before, .quote-box::before{
+  content:"";
+  position:absolute; inset:0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--line);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: .35;
+  pointer-events:none;
+}
+
+/* Section titles */
+.page-title, .card > h2, .task-box > h2, .container > h1, .container > h2{
+  margin: 0 0 var(--space-3) 0;
+  font-weight: 700;
+  letter-spacing: .3px;
+  text-shadow: 0 1px 0 rgba(0,0,0,.4), 0 0 18px rgba(110,168,254,.25);
+}
+
+/* ----------------------------------------------------------------------------
+  5) Forms & Controls
+  Used in: auth (login/signup/forgot), upload, tasks, feedback, dashboard search
+---------------------------------------------------------------------------- */
+label{ color: var(--muted); font-size: 14px; }
+
+input[type="text"],
+input[type="password"],
+input[type="datetime-local"],
+input[list],
+select,
+textarea{
+  width: 100%;
+  color: var(--text);
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 12px;
+  padding: 12px 14px;
+  outline: none;
+  transition: .18s ease;
+}
+
+input[type="file"]{
+  color: var(--muted);
+}
+
+input:focus,
+select:focus,
+textarea:focus{
+  border-color: rgba(110,168,254,.45);
+  box-shadow: var(--glow-1);
+}
+
+/* Button (primary) – used everywhere */
+button,
+.btn-primary{
+  appearance:none;
+  border: 1px solid rgba(110,168,254,.5);
+  background: linear-gradient(180deg, rgba(110,168,254,.25), rgba(110,168,254,.1));
+  color: var(--text);
+  padding: 10px 14px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 600;
+  letter-spacing: .3px;
+  box-shadow: var(--glow-1);
+  transition: transform .12s ease, box-shadow .2s ease, background .2s ease;
+}
+button:hover,
+.btn-primary:hover{
+  transform: translateY(-1px);
+  box-shadow: var(--glow-2);
+}
+button:active,
+.btn-primary:active{
+  transform: translateY(0);
+}
+
+/* Button (danger) – used on Delete task */
+.btn-delete{
+  border: 1px solid rgba(244,109,109,.6);
+  background: linear-gradient(180deg, rgba(244,109,109,.25), rgba(244,109,109,.1));
+  color: #ffdada;
+  box-shadow: 0 0 12px rgba(244,109,109,.35);
+}
+.btn-delete:hover{
+  box-shadow: 0 0 24px rgba(244,109,109,.45);
+}
+
+/* Flash messages */
+.flash{
+  border: 1px solid rgba(255,184,77,.55);
+  background: linear-gradient(180deg, rgba(255,184,77,.22), rgba(255,184,77,.08));
+  color: #fff5e0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  box-shadow: 0 0 16px rgba(255,184,77,.25);
+}
+
+/* ----------------------------------------------------------------------------
+  6) Tables
+  Used in: home (Recent’s Tasks), dashboard stats, any tabular lists
+---------------------------------------------------------------------------- */
+table{
+  width: 100%;
+  border-collapse: collapse;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255,255,255,.06);
+  background: rgba(255,255,255,.02);
+}
+th, td{
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+  color: var(--text);
+}
+thead th{
+  text-align: left;
+  color: var(--muted);
+  font-weight: 600;
+  background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,0));
+}
+tbody tr:hover{
+  background: rgba(110,168,254,.06);
+}
+
+/* ----------------------------------------------------------------------------
+  7) Lists
+  Used in: dashboard (recent list, search results), feedback list
+---------------------------------------------------------------------------- */
+.recent-list{
+  list-style:none; margin:0; padding:0;
+}
+.recent-list li{
+  padding: 10px 12px;
+  border: 1px solid rgba(255,255,255,.06);
+  background: rgba(255,255,255,.02);
+  margin-bottom: 8px;
+  border-radius: 12px;
+}
+.recent-list a{
+  color: var(--brand-2);
+  text-decoration: none;
+}
+.recent-list a:hover{ text-decoration: underline; }
+.small{ color: var(--muted); font-size: 12px; }
+
+/* Preview button in dashboard search results */
+.btn-preview{
+  margin-left: 10px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+/* ----------------------------------------------------------------------------
+  8) Quote block (home page)
+---------------------------------------------------------------------------- */
+#quote .quote-box{
+  border-left: 3px solid var(--brand);
+  padding-left: var(--space-3);
+  background: linear-gradient(90deg, rgba(110,168,254,.08), rgba(110,168,254,0));
+  box-shadow: var(--glow-1);
+}
+
+/* ----------------------------------------------------------------------------
+  9) Modal (dashboard: content preview)
+---------------------------------------------------------------------------- */
+#preview-modal{
+  position: fixed;
+  inset:0;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  background: rgba(0,0,0,.55);
+  z-index: 50;
+}
+#preview-modal.show{ display:flex; }
+
+#preview-modal .modal-content{
+  width: min(720px, 92vw);
+  background: linear-gradient(180deg, rgba(13,18,31,.95), rgba(14,20,34,.9));
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  box-shadow: var(--card-shadow), var(--glow-1);
+}
+#modal-title{ margin-top:0; }
+#modal-snippet{
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 12px;
+  padding: var(--space-3);
+  color: var(--muted);
+}
+#modal-snippet mark{
+  background: rgba(110,168,254,.25);
+  color: #fff;
+  padding: 0 4px;
+  border-radius: 6px;
+}
+#modal-close{
+  position:absolute; right:18px; top:10px;
+  cursor:pointer; font-size: 26px;
+  color: var(--muted);
+}
+#modal-close:hover{ color: var(--text); }
+
+/* ----------------------------------------------------------------------------
+  10) Auth screens (login, signup, forgot)
+---------------------------------------------------------------------------- */
+.login-box{
+  max-width: 420px; margin: 10vh auto;
+}
+.login-box h2{
+  margin-top:0; margin-bottom: var(--space-3);
+}
+
+/* ----------------------------------------------------------------------------
+  11) Upload screen – layout helpers
+---------------------------------------------------------------------------- */
+#group-new-folder, #group-exist-folder, #group-exist-file{
+  background: rgba(255,255,255,.02);
+  border: 1px solid rgba(255,255,255,.06);
+  border-radius: 12px;
+  padding: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+/* ----------------------------------------------------------------------------
+  12) Subtle animated borders / accents
+---------------------------------------------------------------------------- */
+.card, .login-box, .task-box, .quote-box{
+  animation: float-in .35s ease both;
+}
+@keyframes float-in{
+  from{ transform: translateY(6px); opacity: .0; }
+  to{ transform: translateY(0); opacity: 1; }
+}
+
+/* ----------------------------------------------------------------------------
+  13) Responsive rules (mobile-first)
+---------------------------------------------------------------------------- */
+@media (max-width: 980px){
+  .layout{ grid-template-columns: 1fr; }
+  .sidebar{
+    position: fixed;
+    height: 100vh;
+    width: 260px;
+    transform: translateX(-100%);
+    transition: transform .25s ease;
+    z-index: 20;
+  }
+  #nav-toggle:checked ~ .layout .sidebar{ transform: translateX(0); }
+  .hamburger{ display: grid; }
+  .main{ padding: calc(var(--space-5) + 44px) var(--space-4) var(--space-5); }
+}
+
+/* ----------------------------------------------------------------------------
+  14) Utility classes (use anywhere)
+---------------------------------------------------------------------------- */
+.mt-0{ margin-top:0!important; }
+.mb-0{ margin-bottom:0!important; }
+.mt-2{ margin-top: var(--space-2)!important; }
+.mt-3{ margin-top: var(--space-3)!important; }
+.mt-4{ margin-top: var(--space-4)!important; }
+.mb-2{ margin-bottom: var(--space-2)!important; }
+.mb-3{ margin-bottom: var(--space-3)!important; }
+.mb-4{ margin-bottom: var(--space-4)!important; }
+.center{ text-align:center!important; }
+.right{ text-align:right!important; }
+
+/* ----------------------------------------------------------------------------
+  15) Optional: soft focus glow ring around focused region
+---------------------------------------------------------------------------- */
+:focus-visible{
+  outline: 2px solid rgba(110,168,254,.5);
+  outline-offset: 2px;
+}
+
+/* ----------------------------------------------------------------------------
+  16) Links (global)
+---------------------------------------------------------------------------- */
+a{ color: var(--brand-2); }
+a:hover{ text-decoration: underline; }
+
+/* ----------------------------------------------------------------------------
+  17) File input (nicer)
+---------------------------------------------------------------------------- */
+input[type="file"]{
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(255,255,255,.02);
+  border: 1px solid rgba(255,255,255,.08);
+}
+
+.search-snippet {
+  font-size: 0.9rem;
+  color: #444;
+  background: #f8f9fa;
+  border-left: 3px solid #6ea8fe;
+  padding: 4px 8px;
+  margin: 6px 0;
+  border-radius: 4px;
+}
+.search-snippet mark,
+.search-snippet b {
+  color: #d63384;
+  font-weight: bold;
+}

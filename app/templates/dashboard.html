@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <input type="checkbox" id="nav-toggle" hidden>
+  <label for="nav-toggle" class="hamburger" aria-label="Toggle sidebar">&#9776;</label>
+  <div class="layout">
+    <nav class="sidebar">
+      <div class="logo">
+        <a href="/home"><img src="{{ url_for('static', filename='logo.png') }}" alt="DocuSphere Logo"></a>
+      </div>
+      <ul class="nav-main">
+        <li><a href="/home">Home</a></li>
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/upload">Upload</a></li>
+        <li><a href="/tasks">To-Do Task</a></li>
+        <li><a href="/feedback">Feedback</a></li>
+        <li><a href="/logout">Logout</a></li>
+      </ul>
+    </nav>
+    <div class="main">
+      <div class="container">
+        <h1 class="page-title">Dashboard</h1>
+        <div class="card">
+          <h2>OCR-Powered Search</h2>
+          <form class="search-form" action="/dashboard" method="get">
+            <input type="text" name="q" placeholder="Enter search keywords" value="{{ q|default('') }}">
+            <select name="filetype">
+              {% for ft in file_types %}
+                <option value="{{ ft }}" {% if request.args.get('filetype') == ft %}selected{% endif %}>{{ ft }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit">Search</button>
+          </form>
+          {% if q %}
+          <div class="search-results">
+            <h3>Filename Matches</h3>
+            {% if filename_matches %}
+            <ul class="recent-list">
+              {% for f in filename_matches %}
+              <li>
+                <a href="/uploads/{{ f.folder }}/{{ f.filename }}" target="_blank">{{ f.filename }}</a>
+                <span class="small">({{ f.folder }})</span>
+              </li>
+              {% endfor %}
+            </ul>
+            {% else %}
+            <p><em>No filename matches.</em></p>
+            {% endif %}
+            <h3>Content Matches</h3>
+{% if content_matches %}
+<ul class="recent-list">
+  {% for f in content_matches %}
+    {% if f._fts_snippet %}
+      {# --- FTS5 snippet --- #}
+      <li>
+        {{ f.timestamp.strftime('%Y-%m-%d %H:%M') }} —
+        <strong>{{ f.filename }}</strong>
+        <span class="small">({{ f.folder }})</span>
+        <button class="btn-preview"
+                data-filename="{{ f.filename }}"
+                data-folder="{{ f.folder }}"
+                data-snippet="{{ f._fts_snippet|safe }}">
+          Preview
+        </button>
+      </li>
+    {% else %}
+      {# --- Fallback snippet (old logic) --- #}
+      {% set txt = f.extracted_text or '' %}
+      {% set idx = txt.lower().find(q.lower()) %}
+      {% if idx >= 0 %}
+        {% set before = txt[:idx] %}
+        {% set after  = txt[idx + q|length:] %}
+      {% else %}
+        {% set before = txt[:100] %}
+        {% set after  = txt[100:200] %}
+      {% endif %}
+      <li>
+        {{ f.timestamp.strftime('%Y-%m-%d %H:%M') }} —
+        <strong>{{ f.filename }}</strong>
+        <span class="small">({{ f.folder }})</span>
+        <button class="btn-preview"
+                data-filename="{{ f.filename }}"
+                data-folder="{{ f.folder }}"
+                data-snippet="{{ before|e }}<mark>{{ q|e }}</mark>{{ after|e }}">
+          Preview
+        </button>
+      </li>
+    {% endif %}
+  {% endfor %}
+</ul>
+{% else %}
+<p><em>No content matches.</em></p>
+{% endif %}
+
+
+          </div>
+          {% endif %}
+        </div>
+        <div class="card">
+          <h2>Recent Activity</h2>
+          <ul class="recent-list">
+            {% for f in recent_activity %}
+            <li>
+              {{ f.timestamp.strftime('%Y-%m-%d %H:%M') }} —
+              <a href="/uploads/{{ f.folder }}/{{ f.filename }}" target="_blank">{{ f.filename }}</a>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+        <div class="card">
+          <h2>Upload Statistics</h2>
+          <table class="stats-table">
+            <thead>
+              <tr><th>Folder</th><th>Pertain To</th><th>Uploads</th></tr>
+            </thead>
+            <tbody>
+              {% for folder, pertain_to, count in stats %}
+              <tr>
+                <td>{{ folder }}</td>
+                <td>{{ pertain_to or ' —' }}</td>
+                <td>{{ count }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="preview-modal">
+    <div class="modal-content">
+      <span id="modal-close">&times;</span>
+      <h3 id="modal-title"></h3>
+      <div id="modal-snippet"></div>
+      <p><a id="modal-link" href="#" target="_blank">Open Full File</a></p>
+    </div>
+  </div>
+  <script>
+const modal     = document.getElementById('preview-modal');
+const closeBtn  = document.getElementById('modal-close');
+const titleEl   = document.getElementById('modal-title');
+const snippetEl = document.getElementById('modal-snippet');
+const linkEl    = document.getElementById('modal-link');
+
+function openModal(){ modal.classList.add('show'); }
+function closeModal(){ modal.classList.remove('show'); }
+
+document.querySelectorAll('.btn-preview').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const filename = btn.dataset.filename;
+    const folder   = btn.dataset.folder;
+    let snippet    = btn.dataset.snippet || "";
+
+    // Safety: decode HTML entities so <mark> works properly
+    const txtArea = document.createElement("textarea");
+    txtArea.innerHTML = snippet;
+    snippet = txtArea.value || snippet;
+
+    titleEl.textContent = filename;
+    snippetEl.innerHTML = snippet || "<em>No preview text available</em>";
+    linkEl.href = `/uploads/${folder}/${filename}`;
+    openModal();
+  });
+});
+
+closeBtn.addEventListener('click', closeModal);
+modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+</script>
+
+</body>
+</html>

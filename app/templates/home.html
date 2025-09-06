@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Home</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+ 
+  <input type="checkbox" id="nav-toggle" hidden>
+  <label for="nav-toggle" class="hamburger" aria-label="Toggle sidebar">&#9776;</label>
+  <div class="layout">
+    <nav class="sidebar">
+      <div class="logo">
+        <a href="/home"><img src="{{ url_for('static', filename='logo.png') }}" alt="DocuSphere Logo"></a>
+      </div>
+      <ul class="nav-list">
+        <li><a href="/home">Home</a></li>
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/upload">Upload</a></li>
+        <li><a href="/tasks">To-Do Task</a></li>
+        <li><a href="/feedback">Feedback</a></li>
+        <li><a href="/logout">Logout</a></li>
+      </ul>
+    </nav>
+    <div class="main">
+      <div class="container">
+        <h1>Welcome, Staff</h1>
+        <h2>let's Easily Organize, Access, And Secure Your Office Documents</h2>
+        <section id="quote">
+          <h2>Quote of the Day</h2>
+          <div class="quote-box">
+            <p id="daily-quote">{{ daily_quote }}</p>
+          </div>
+        </section>
+        <section id="tasks" class="task-box ">
+          <h2>Recent’s Tasks</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Action</th>
+                <th>Created By</th>
+                <th>Priority</th>
+                <th>Remarks</th>
+                <th>Edit</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for task in tasks %}
+              <tr>
+                <td>{{ task.timestamp }}</td>
+                <td>{{ task.action }}</td>
+                <td>{{ task.created_by }}</td>
+                <td>{{ task.priority }}</td>
+                <td>{{ task.remarks }}</td>
+                <td>
+                  <a href="/edit_task/{{ task.id }}">Edit</a>
+                  <form action="{{ url_for('tasks.delete_task', task_id=task.id) }}" method="post" style="display:inline; margin-left:8px;" onsubmit="return confirm('Are you sure you want to delete this task?');">
+                    <button type="submit" class="btn-delete">Delete</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+              {% if tasks|length == 0 %}
+              <tr><td colspan="6">No tasks saved yet.</td></tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </div>
+  </div>
+
+
+
+</body>
+</html>

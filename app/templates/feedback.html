@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Feedback</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <input type="checkbox" id="nav-toggle" hidden>
+  <label for="nav-toggle" class="hamburger" aria-label="Toggle sidebar">&#9776;</label>
+  <div class="layout">
+    <nav class="sidebar">
+      <div class="logo">
+        <a href="/home"><img src="{{ url_for('static', filename='logo.png') }}" alt="DocuSphere Logo"></a>
+      </div>
+      <ul class="nav-main">
+        <li><a href="/home">Home</a></li>
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/upload">Upload</a></li>
+        <li><a href="/tasks">To‑Do Task</a></li>
+        <li><a href="/feedback">Feedback</a></li>
+        <li><a href="/logout">Logout</a></li>
+      </ul>
+    </nav>
+    <div class="main">
+      <div class="container">
+        <h1>Feedback</h1>
+        {% with msgs = get_flashed_messages() %}
+          {% if msgs %}<div class="flash">{{ msgs[0] }}</div>{% endif %}
+        {% endwith %}
+        <form action="/feedback" method="post">
+          <label>Your Name:<br><input type="text" name="name" required></label><br><br>
+          <label>Your Feedback:<br><textarea name="comment" rows="4" required></textarea></label><br><br>
+          <button type="submit">Send Feedback</button>
+        </form>
+        <h2>Previous Feedback</h2>
+        <ul>
+          {% for fb in feedbacks %}
+            <li><strong>{{ fb.name }}:</strong> {{ fb.comment }}</li>
+          {% endfor %}
+          {% if feedbacks|length == 0 %}
+            <li>No feedback yet.</li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

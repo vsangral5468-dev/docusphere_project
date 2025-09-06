@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Login Page</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="layout">
+    <nav class="sidebar">
+      <ul class="nav-list">
+        <li><a href="/home">Home</a></li>
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/dashboard#upload-form">Upload</a></li>
+        <li><a href="/dashboard#task-form">To‑Do Task</a></li>
+        <li><a href="/feedback">Feedback</a></li>
+      </ul>
+    </nav>
+    <div class="main">
+      <div class="login-box">
+        <h2>Login</h2>
+        {% with msgs = get_flashed_messages() %}
+          {% if msgs %}<div class="flash">{{ msgs[0] }}</div>{% endif %}
+        {% endwith %}
+        <form action="/login" method="post">
+          <label>Username</label>
+          <input type="text" name="username" required>
+          <label>Password</label>
+          <input type="password" name="password" required>
+          <button type="submit">Login</button>
+        </form>
+        <p>Don’t have an account? <a href="/signup">Sign Up</a></p>
+        <p><a href="/forgot">Forgot Password?</a></p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Tasks</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <input type="checkbox" id="nav-toggle" hidden>
+  <label for="nav-toggle" class="hamburger" aria-label="Toggle sidebar">&#9776;</label>
+  <div class="layout">
+    <nav class="sidebar">
+      <div class="logo">
+        <a href="/home"><img src="{{ url_for('static', filename='logo.png') }}" alt="DocuSphere Logo"></a>
+      </div>
+      <ul class="nav-main">
+        <li><a href="/home">Home</a></li>
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/upload">Upload</a></li>
+        <li><a href="/tasks">To‑Do Task</a></li>
+        <li><a href="/feedback">Feedback</a></li>
+        <li><a href="/logout">Logout</a></li>
+      </ul>
+    </nav>
+    <div class="main">
+      <div class="container">
+        <h1>Upload &amp; Task Form</h1>
+        <section id="task-form">
+          <h2>Add a New Task</h2>
+          <form action="/add_task" method="post">
+            <label>Task Name:<br><input type="text" name="task_name" required></label><br><br>
+            <label>Date &amp; Time Received:<br><input type="datetime-local" name="received" required></label><br><br>
+            <label>Deadline Date &amp; Time:<br><input type="datetime-local" name="deadline" required></label><br><br>
+            <label>Assigned By:<br><input type="text" name="assigned_by" required></label><br><br>
+            <label>Assigned To:<br><input type="text" name="assigned_to" required></label><br><br>
+            <label>Remarks:<br><textarea name="remarks"></textarea></label><br><br>
+            <button type="submit">Save Task</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
