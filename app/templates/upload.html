@@ -42,141 +42,229 @@
         {{ files_tags | default({}) | tojson | safe }}
       </script>
 
+      <script>
+  // Parse data from backend
+  const filesByFolder = JSON.parse(document.getElementById("files-data").textContent);
+  const filesTags = JSON.parse(document.getElementById("tags-data").textContent);
+
+  // Autofill tags when selecting a target file in merge mode
+  document.addEventListener("DOMContentLoaded", () => {
+    const targetFileSelect = document.getElementById("target_file");
+    const tagsInput = document.getElementById("tags");
+
+    if (targetFileSelect && tagsInput) {
+      targetFileSelect.addEventListener("change", () => {
+        const selectedFile = targetFileSelect.value;
+
+        // Lookup tags for this file
+        if (filesTags[selectedFile]) {
+          tagsInput.value = filesTags[selectedFile];
+        } else {
+          tagsInput.value = ""; // clear if no tags
+        }
+      });
+    }
+  });
+</script>
+      <!-- Upload Form -->
+      <!-- Note: enctype="multipart/form-data" is required for file uploads -->
+      <!-- Note: Added radio buttons to switch between modes -->
+      <!-- Note: Added unified tags input field -->
+      <!-- Note: Added JS to handle dynamic behavior -->
+      <!-- Note: Added datalist for folder suggestions -->
+      <!-- Note: Added select dropdown for file types -->
+      <!-- Note: Added IDs to key elements for JS targeting -->
+
       <form action="/upload" method="post" enctype="multipart/form-data">
-        <label><input type="radio" id="mode-new" name="mode" value="new" checked> Create New File</label>
-        <label><input type="radio" id="mode-merge" name="mode" value="merge"> Merge into Existing File</label>
-        <br><br>
-        <label>File Type:
-          <select name="file_type">
-            {% for ft in file_types %}<option value="{{ ft }}">{{ ft }}</option>{% endfor %}
-          </select>
-        </label>
-        <br><br>
-        <div id="group-new-folder">
-          <label>Folder Name:
-            <input type="text" id="new-folder-input" name="folder" list="folders-datalist" placeholder="Start typing or select…" required>
-          </label>
-          <label>Pertain To:
-            <input type="text" name="pertain_to" placeholder="e.g. Officer A, Department X">
-          </label>
-          <datalist id="folders-datalist">
-            {% for fld in folders %}<option value="{{ fld }}"></option>{% endfor %}
-          </datalist>
-        </div>
-        <div id="group-exist-folder" style="display:none;">
-          <label>Choose Folder:
-            <input list="folders-datalist" id="folder-input" name="folder" placeholder="Select existing">
-          </label>
-          <br><br>
-        </div>
-        <div id="group-exist-file" style="display:none;">
-          <label>Merge Into File:
-            <select id="file-select" name="target_file"></select>
-          </label>
-          <br><br>
-        </div>
+  <label>
+    <input type="radio" id="mode-new" name="mode" value="new" checked>
+    Create New File
+  </label>
+  <label>
+    <input type="radio" id="mode-merge" name="mode" value="merge">
+    Merge into Existing File
+  </label>
+  <br><br>
 
-        <!-- ✅ Unified Tags Input Field -->
-        <label>Tags (comma-separated):
-          <input type="text" id="tags-input" name="tags" placeholder="e.g. contract, finance, 2025">
-        </label>
-        <br><br>
+  <label>File Type:
+    <select name="file_type">
+      {% for ft in file_types %}
+        <option value="{{ ft }}">{{ ft }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <br><br>
 
-        <label>Choose file(s):
-          <input type="file" name="files" multiple required>
-        </label>
-        <br><br>
+  <!-- NEW FILE UPLOAD GROUP -->
+  <div id="group-new-folder">
+    <label>Folder Name:
+      <input type="text" id="new-folder-input" name="folder"
+             list="folders-datalist"
+             placeholder="Start typing or select…" required>
+    </label>
+    <label>Pertain To:
+      <input type="text" name="pertain_to" placeholder="e.g. Officer A, Department X">
+    </label>
+    <datalist id="folders-datalist">
+      {% for fld in folders %}
+        <option value="{{ fld }}"></option>
+      {% endfor %}
+    </datalist>
+  </div>
 
-        <button type="submit" id="submit-btn">Upload</button>
-      </form>
+  <!-- EXISTING FILE MERGE GROUP -->
+  <div id="group-exist-folder" style="display:none;">
+    <label>Choose Folder:
+      <input list="folders-datalist" id="folder-input" name="folder"
+             placeholder="Select existing">
+    </label>
+    <br><br>
+  </div>
+
+  <div id="group-exist-file" style="display:none;">
+    <label>Merge Into File:
+      <!-- ✅ FIXED: changed id="file-select" → id="target_file" 
+           so JS can find it -->
+      <select id="target_file" name="target_file"></select>
+    </label>
+    <br><br>
+  </div>
+
+  <!-- ✅ FIXED: added id="tags" so JS can auto-fill tags -->
+  <label>Tags (comma-separated):
+    <input type="text" id="tags" name="tags"
+           placeholder="e.g. contract, finance, 2025">
+  </label>
+  <br><br>
+
+  <label>Choose file(s):
+    <input type="file" name="files" multiple required>
+  </label>
+  <br><br>
+
+  <button type="submit" id="submit-btn">Upload</button>
+</form>
+
     </div>
   </div>
 </div>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-  const raw   = document.getElementById('files-data').textContent;
-  const filesByFolder = JSON.parse(raw || '{}');  
+  // --- parse server-provided JSON (SAFE fallback) ---
+  const rawFiles = (document.getElementById('files-data') || { textContent: '{}' }).textContent;
+  const rawTags  = (document.getElementById('tags-data')  || { textContent: '{}' }).textContent;
 
-  const rawTags = document.getElementById('tags-data').textContent;
-  const filesTags = JSON.parse(rawTags || '{}');  // { "folder/file": "tag1, tag2" }
+  let filesByFolder = {};
+  let filesTags = {};
+  try {
+    filesByFolder = JSON.parse(rawFiles || '{}');
+  } catch (e) {
+    console.error('Invalid files-data JSON', e);
+    filesByFolder = {};
+  }
+  try {
+    filesTags = JSON.parse(rawTags || '{}');
+  } catch (e) {
+    console.error('Invalid tags-data JSON', e);
+    filesTags = {};
+  }
 
+  // --- elements ---
   const modeNew   = document.getElementById('mode-new');
   const modeMerge = document.getElementById('mode-merge');
   const newGroup  = document.getElementById('group-new-folder');
   const fldGroup  = document.getElementById('group-exist-folder');
   const fileGroup = document.getElementById('group-exist-file');
   const fldInput  = document.getElementById('folder-input');
-  const fileSel   = document.getElementById('file-select');
+  const fileSel   = document.getElementById('target_file');
   const btn       = document.getElementById('submit-btn');
-  const newFldInput   = newGroup.querySelector('input[name="folder"]');
-  const existFldInput = fldGroup.querySelector('input[name="folder"]');
-  const tagsInput = document.getElementById('tags-input');
+  const newFldInput   = newGroup ? newGroup.querySelector('input[name="folder"]') : null;
+  const existFldInput = fldGroup ? fldGroup.querySelector('input[name="folder"]') : null;
+  // prefer id if present, fall back to name selector
+  const tagsInput = document.getElementById('tags-input') || document.querySelector('input[name="tags"]');
 
+  // --- helpers ---
   function switchMode() {
-    if (modeMerge.checked) {
-      newGroup.style.display = 'none';
-      fldGroup.style.display = 'block';
-      fileGroup.style.display = 'block';
-      btn.textContent = 'Merge';
-      newFldInput.disabled = true;
-      newFldInput.required = false;
-      existFldInput.disabled = false;
-      existFldInput.required = true;
+    if (modeMerge && modeMerge.checked) {
+      if (newGroup) newGroup.style.display = 'none';
+      if (fldGroup) fldGroup.style.display = 'block';
+      if (fileGroup) fileGroup.style.display = 'block';
+      if (btn) btn.textContent = 'Merge';
+      if (newFldInput) { newFldInput.disabled = true; newFldInput.required = false; }
+      if (existFldInput) { existFldInput.disabled = false; existFldInput.required = true; }
       populateFiles();
-      autofillTags();
     } else {
-      newGroup.style.display = 'block';
-      fldGroup.style.display = 'none';
-      fileGroup.style.display = 'none';
-      btn.textContent = 'Upload';
-      newFldInput.disabled = false;
-      newFldInput.required = true;
-      existFldInput.disabled = true;
-      existFldInput.required = false;
-      tagsInput.value = "";
+      if (newGroup) newGroup.style.display = 'block';
+      if (fldGroup) fldGroup.style.display = 'none';
+      if (fileGroup) fileGroup.style.display = 'none';
+      if (btn) btn.textContent = 'Upload';
+      if (newFldInput) { newFldInput.disabled = false; newFldInput.required = true; }
+      if (existFldInput) { existFldInput.disabled = true; existFldInput.required = false; }
+      if (tagsInput) tagsInput.value = "";
     }
   }
 
   function populateFiles() {
+    if (!fileSel || !fldInput) return;
     const chosen = fldInput.value.trim();
     const list   = filesByFolder[chosen] || [];
     fileSel.innerHTML = '';
     if (list.length) {
       list.forEach(fn => {
         const o = document.createElement('option');
-        o.value = fn; o.textContent = fn;
+        o.value = fn;
+        o.textContent = fn;
         fileSel.appendChild(o);
       });
-      autofillTags();
+      // select first option and autofill its tags
+      if (fileSel.options.length > 0) {
+        fileSel.selectedIndex = 0;
+        autoFillTags();
+      }
     } else {
       const o = document.createElement('option');
       o.textContent = 'No files in "' + chosen + '"';
       o.disabled = true;
       fileSel.appendChild(o);
-      tagsInput.value = "";
+      if (tagsInput) tagsInput.value = "";
     }
   }
 
-  function autofillTags() {
+  function autoFillTags() {
+    if (!fileSel || !fldInput || !tagsInput) return;
     const folder = fldInput.value.trim();
-    const filename = fileSel.value;
-    const key = folder && filename ? folder + "/" + filename : null;
-    if (key && filesTags[key] !== undefined) {
-      tagsInput.value = filesTags[key];
+    const selectedFile = fileSel.value;
+
+    // NOTE: your backend currently sends files_tags keyed by filename.
+    // If files_tags uses "folder/filename" keys, change the key below accordingly.
+    // Key attempt order: folder/filename -> filename
+    const key1 = folder ? (folder + '/' + selectedFile) : null;
+    const key2 = selectedFile;
+
+    if (key1 && filesTags[key1] !== undefined) {
+      tagsInput.value = filesTags[key1];
+    } else if (filesTags[key2] !== undefined) {
+      tagsInput.value = filesTags[key2];
     } else {
       tagsInput.value = "";
     }
   }
 
-  modeNew.addEventListener('change', switchMode);
-  modeMerge.addEventListener('change', switchMode);
-  fldInput.addEventListener('input', populateFiles);
-  fldInput.addEventListener('change', populateFiles);
-  fileSel.addEventListener('change', autofillTags);
+  // --- event wiring ---
+  if (modeNew) modeNew.addEventListener('change', switchMode);
+  if (modeMerge) modeMerge.addEventListener('change', switchMode);
+  if (fldInput) {
+    fldInput.addEventListener('input', populateFiles);
+    fldInput.addEventListener('change', populateFiles);
+  }
+  if (fileSel) fileSel.addEventListener('change', autoFillTags);
 
+  // initial
   switchMode();
 });
 </script>
+
+
 </body>
 </html>

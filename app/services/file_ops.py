@@ -9,7 +9,7 @@ def merge_pdfs(target_path, src_paths, position='append'):
         from pypdf import PdfMerger
     except Exception:
         # fallback to PyPDF2 if pypdf not present
-        from PyPDF2 import PdfFileMerger as PdfMerger
+        from pypdf import PdfMerger
 
     merger = PdfMerger()
     tmp_out = target_path + ".tmp"

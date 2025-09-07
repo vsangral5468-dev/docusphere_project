@@ -1,7 +1,8 @@
 import pytesseract
 import docx
 import openpyxl
-from PyPDF2 import PdfReader
+from pypdf import PdfReader
+
 
 
 def init_ocr(app):

@@ -1,4 +1,5 @@
-from pypdf import PdfWriter
+from pypdf import PdfMerger
+
 from docx import Document
 import openpyxl
 import os
@@ -20,7 +21,7 @@ def cleanup_tmp_files(tmp_paths):
 # PDF Merge
 # ------------------------
 def merge_pdfs(target_path, tmp_paths, position="append"):
-    merger = PdfWriter()
+    merger = PdfMerger()
 
     if position == "prepend":
         for p in tmp_paths:
@@ -43,23 +44,28 @@ def merge_pdfs(target_path, tmp_paths, position="append"):
 def merge_docx(target_path, tmp_paths, position="append"):
     target_doc = Document(target_path)
 
+    def append_doc(source_doc, dest_doc, prepend=False):
+        for element in source_doc.element.body:
+            if prepend:
+                dest_doc.element.body.insert(0, element)
+            else:
+                dest_doc.element.body.append(element)
+
     if position == "prepend":
-        for p in tmp_paths[::-1]:
-            doc = Document(p)
-            for elem in reversed(doc.element.body):
-                target_doc.element.body.insert(0, elem)
+        for p in reversed(tmp_paths):
+            src = Document(p)
+            append_doc(src, target_doc, prepend=True)
     else:
         for p in tmp_paths:
-            doc = Document(p)
-            for elem in doc.element.body:
-                target_doc.element.body.append(elem)
+            src = Document(p)
+            append_doc(src, target_doc, prepend=False)
 
     target_doc.save(target_path)
     cleanup_tmp_files(tmp_paths)
 
 
 # ------------------------
-# XLSX Merge
+#  XLSX Merge
 # ------------------------
 def merge_xlsx(target_path, tmp_paths, position="append", new_sheet=False):
     target_wb = openpyxl.load_workbook(target_path)

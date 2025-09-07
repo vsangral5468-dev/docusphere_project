@@ -14,6 +14,7 @@ from ...services.merger import (
     merge_pdfs,
     merge_docx,
     merge_xlsx,
+    merge_txt,  # ✅ added
 )
 
 
@@ -71,6 +72,7 @@ def upload():
                     merge_xlsx(target_path, tmp_paths, position=merge_position, new_sheet=new_sheet)
                     new_text = extract_text_from_xlsx(target_path)
                 elif file_type == "TXT":
+                    merge_txt(target_path, tmp_paths, position=merge_position)  # ✅ added
                     with open(target_path, "r", encoding="utf-8") as txtfile:
                         new_text = txtfile.read()
                 else:
@@ -83,6 +85,7 @@ def upload():
             # Update DB
             target_file_row = File.query.filter_by(folder=folder, filename=target_name).first()
             if not target_file_row:
+                # create if not exists
                 target_file_row = File(
                     filename=target_name,
                     folder=folder,
@@ -175,7 +178,7 @@ def upload():
         folders = []
 
     files_by_folder = {}
-    files_tags = {} # new: store tags per file
+    files_tags = {}  # ✅ new: store tags per file
     for folder in folders:
         folder_path = os.path.join(upload_root, folder)
         try:
@@ -185,8 +188,7 @@ def upload():
             # look up tags from DB
             db_files = File.query.filter_by(folder=folder).all()
             for f in db_files:
-                files_tags[f.filename] = f.tags or ""
-
+                files_tags[f"{folder}/{f.filename}"] = f.tags or ""  # << this is the line
         except FileNotFoundError:
             files_by_folder[folder] = []
 
@@ -197,7 +199,7 @@ def upload():
         files_by_folder=files_by_folder,
         folders=folders,
         file_types=file_types,
-        files_tags=files_tags,  # pass tags to template
+        files_tags=files_tags,  # ✅ pass tags to template
     )
 
 
